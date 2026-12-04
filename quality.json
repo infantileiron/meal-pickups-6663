@@ -115,6 +115,38 @@
         "tests/test_domain.py::PickupTests.test_transfer_requires_matching_category_and_free_capacity",
         "tests/test_domain.py::PickupTests.test_bad_limit_and_unknown_shop_fail"
       ]
+    },
+    {
+      "name": "停电批量换窗推荐与确认",
+      "paths": [
+        "app/domain/relocation.py",
+        "app/domain/workflow.py",
+        "app/domain/contracts.py",
+        "app/mutations.py",
+        "app/service.py",
+        "app/protocol.py"
+      ],
+      "tests": [
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_seed_blackout_recommends_nearest_matching_window",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_recommendation_is_read_only_and_respects_batch_capacity",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_max_moved_count_takes_precedence_over_distance",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_minimizes_total_distance_among_max_cardinality_plans",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_whole_order_moves_together_and_unserved_keeps_original",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_original_category_distance_and_time_limits_are_enforced",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_confirm_conserves_units_and_ticket_and_retry_does_not_remigrate",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_stale_plan_is_rejected_with_fresh_recommendation",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_empty_plan_confirms_as_noop",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_command_aliases_and_universal_entry_point",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_invalid_inputs_are_structured_value_errors",
+        "tests/test_relocation_agent.py::RelocationDomainTests.test_function_style_api_and_digest_tamper_rejection",
+        "tests/test_relocation_agent.py::RelocationServiceTests.test_full_flow_search_sees_pre_and_post_batch_capacity",
+        "tests/test_relocation_agent.py::RelocationServiceTests.test_viewer_can_recommend_but_cannot_confirm",
+        "tests/test_relocation_agent.py::RelocationServiceTests.test_same_confirm_key_retry_replays_one_migration",
+        "tests/test_relocation_agent.py::RelocationServiceTests.test_concurrent_reserve_and_confirm_never_overbook",
+        "tests/test_relocation_agent.py::RelocationServiceTests.test_concurrent_identical_confirm_retries_share_one_migration",
+        "tests/test_relocation_agent.py::RelocationHttpTests.test_http_recommend_confirm_auth_and_retry",
+        "tests/test_relocation_agent.py::RelocationCliTests.test_cli_relocation_recommend_and_confirm"
+      ]
     }
   ],
   "pitfalls": [
@@ -153,6 +185,22 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "贪心按近分配会牺牲可换窗预约数，批量方案必须先最大化迁移单数再最小化总距离",
+      "test": "tests/test_relocation_agent.py::RelocationDomainTests.test_max_moved_count_takes_precedence_over_distance"
+    },
+    {
+      "risk": "整单份数不可拆分且多单共享目标余量，批量确认必须在写事务内累计校验容量",
+      "test": "tests/test_relocation_agent.py::RelocationServiceTests.test_concurrent_reserve_and_confirm_never_overbook"
+    },
+    {
+      "risk": "余量或闭店变化后旧推荐被直接确认会超占或错迁，必须比对决策摘要并附新方案要求重新确认",
+      "test": "tests/test_relocation_agent.py::RelocationDomainTests.test_stale_plan_is_rejected_with_fresh_recommendation"
+    },
+    {
+      "risk": "确认超时重试可能重复迁移，同键重放与方案级已落地识别缺一不可",
+      "test": "tests/test_relocation_agent.py::RelocationServiceTests.test_concurrent_identical_confirm_retries_share_one_migration"
     }
   ]
 }

@@ -1,0 +1,52 @@
+{
+  "command": "confirm_relocations",
+  "payload": {
+    "plan": {
+      "status": "recommended",
+      "plan_id": "RP-b49396a8748d2357",
+      "decision_digest": "b49396a8748d235784b2f248b47b730794fdaa75cb6c373b5a28867fa2dd8532",
+      "fingerprint": "32031de6546644f6e31b4a22e210dfc4b9bcaf146b00c59c76c47a7dbfa42bd8",
+      "objective": {
+        "primary": "maximize_moved_tickets",
+        "secondary": "minimize_total_distance_km"
+      },
+      "constraints": {
+        "same_category": true,
+        "whole_order": true,
+        "keep_quantity": true,
+        "max_extra_km": 3.0,
+        "max_start_delta_minutes": 90,
+        "now": 985
+      },
+      "affected_tickets": 1,
+      "moved_tickets": 1,
+      "kept_tickets": 0,
+      "moved_units": 2,
+      "kept_units": 0,
+      "total_distance_km": 0.762,
+      "moves": [
+        {
+          "ticket": "HN-18",
+          "quantity": 2,
+          "from": "MP-01",
+          "from_shop": "west-oven",
+          "to": "MP-02",
+          "to_shop": "loop-oven",
+          "category": "bread",
+          "distance_km": 0.762,
+          "start_delta_minutes": 10
+        }
+      ],
+      "kept": [],
+      "targets": [
+        "MP-01",
+        "MP-02",
+        "MP-03",
+        "MP-04",
+        "MP-05"
+      ]
+    },
+    "minute": 985
+  },
+  "expected_generation": 2
+}

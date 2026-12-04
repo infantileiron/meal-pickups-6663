@@ -1,4 +1,5 @@
 from .availability import minute_for, TICKET, amount, blackout_overlaps, distance, number, remaining, valid_blackout, valid_policy
+from .relocation import BATCH_COMMAND, CONFIRM_COMMANDS, RECOMMEND_COMMANDS, confirm_plan, dispatch_batch, recommend_plan
 
 
 def _by_id(records, identity):
@@ -29,6 +30,12 @@ def apply(command, payload, records, policy, context):
                     and row["start"] < closure["end"] and closure["start"] < row["end"]
                     for booking in row["bookings"]]
         return {"policy": updated, "response": {"affected_tickets": sorted(impacted)}}
+    if command == BATCH_COMMAND:
+        return dispatch_batch(payload, records, policy, context)
+    if command in RECOMMEND_COMMANDS:
+        return {"response": recommend_plan(payload, records, policy, context)}
+    if command in CONFIRM_COMMANDS:
+        return confirm_plan(payload, records, policy, context)
     if command not in ("reserve_pickup", "transfer_pickup"):
         raise ValueError("unknown pickup command")
     ticket = payload.get("ticket")

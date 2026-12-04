@@ -1,0 +1,7 @@
+{
+  "command": "recommend_relocations",
+  "payload": {
+    "minute": 985
+  },
+  "expected_generation": 2
+}

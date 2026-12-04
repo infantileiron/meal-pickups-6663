@@ -1,3 +1,6 @@
+from app.domain.relocation import RECOMMEND_COMMANDS
+
+
 PROFILE = {
     "title": "邻炉共享·面包余量预约到点",
     "summary": "社区 5 家面包房的志愿者按品类、距离和领取班次发布余量。停电闭店和临时志愿者缺岗会撤销窗口，接线员需即时迁移已预约的领取人。",
@@ -43,4 +46,10 @@ COMMANDS = {
     "reserve_pickup": "在有效窗口中为预约号保留份数。",
     "blackout_shop": "新增闭店时间段，保护预约同时即时阻断检索和新预约。",
     "transfer_pickup": "从受影响窗口原子迁移已预约份数到相邻有效窗口。",
+    "recommend_relocations": "停电后把全部受影响预约放在一起求批量替代窗口：整单换、品类份数与原距离时段限制照旧；先最多换窗、再总距离最短；只读不占余量。",
+    "confirm_relocations": "接线员确认推荐方案后整批原子迁移；余量或闭店变化导致方案改变时返回冲突与新推荐，重试不重复迁移。",
+    "batch_relocation": "批量换窗统一入口，payload.action 为 recommend 或 confirm。",
 }
+# Read-only recommendation commands are available to the viewer role; the
+# confirm/apply commands still require editor (or publisher) permission.
+VIEWER_COMMANDS = frozenset(RECOMMEND_COMMANDS) | {"recommend_relocations"}

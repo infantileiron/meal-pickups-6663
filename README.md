@@ -13,10 +13,14 @@ python3 -m app deltas --limit 4
 python3 -m app --actor demo-viewer --role viewer search examples/query.json
 python3 -m app --actor demo-viewer --role viewer search examples/dirty-query.json
 python3 -m app operate examples/operation.json --key sample-operation
+python3 -m app operate examples/relocation-recommend.json --key relocation-rec
+python3 -m app operate examples/relocation-confirm.json --key relocation-confirm
 python3 -m unittest
 ```
 
 正常样例首条结果为 `MP-01`。异常样例命令报告结构化输入错误。
+
+停电批量换窗：`operation.json` 先登记西街站闭店（代次变为 2），随后 `relocation-recommend.json` 对全部受影响预约一次性求推荐——能换的整单换，品类、份数与原有距离（默认 3 km）和开始时段差（≤90 分钟）限制照旧；无去处的预约保留原窗口；目标函数先最大化换窗预约数、再最小化换窗总距离。推荐只读，确认前普通预约照常订；`relocation-confirm.json` 携带推荐方案由接线员确认后整批原子迁移。余量或闭店变化导致推荐改变时确认返回 409 并附新方案，需重新确认；同一 `--key` 的超时重试读回原结果，不重复迁移。
 
 ## 业务流程
 
